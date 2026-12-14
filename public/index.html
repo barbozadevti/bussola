@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bússola · painel de decisão</title>
+  <link rel="icon" href="/bussola.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilo.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="topo">
+    <div class="marca">
+      <img src="/bussola.svg" alt="" width="36" height="36">
+      <div>
+        <strong>Bússola</strong>
+        <small id="empresa">carregando…</small>
+      </div>
+    </div>
+    <nav class="ramos" id="ramos" aria-label="Ramo do negócio"></nav>
+    <div class="acoes">
+      <button class="botao fantasma" id="abrir-paleta" title="Comandos (Ctrl+K)"><kbd>Ctrl K</kbd></button>
+      <button class="botao fantasma" id="tema" aria-label="Trocar tema claro/escuro">◐</button>
+      <button class="botao fantasma" id="imprimir">Relatório</button>
+      <button class="botao principal" id="novo">+ Lançar</button>
+    </div>
+  </header>
+
+  <main class="grade">
+    <section class="cartao heroi" id="heroi" data-tom="verde">
+      <div class="heroi-texto">
+        <span class="selo" id="data-hoje"></span>
+        <h1 id="titulo">…</h1>
+        <p id="texto"></p>
+        <ol id="lista-acoes"></ol>
+      </div>
+      <div class="medidor" role="img" id="medidor">
+        <svg viewBox="0 0 120 120">
+          <circle class="trilho" cx="60" cy="60" r="52"/>
+          <circle class="arco" id="arco" cx="60" cy="60" r="52"/>
+        </svg>
+        <div><b id="nota">0</b><small>saúde do mês</small></div>
+      </div>
+    </section>
+
+    <article class="cartao kpi" data-kpi="meta">
+      <header><span>Projeção do mês</span><i class="luz"></i></header>
+      <b class="numero" id="k-proj"></b>
+      <p id="k-proj-sub"></p>
+      <div class="barra"><i id="k-proj-barra"></i></div>
+    </article>
+    <article class="cartao kpi" data-kpi="margem">
+      <header><span>Margem projetada</span><i class="luz"></i></header>
+      <b class="numero" id="k-margem"></b>
+      <p id="k-margem-sub"></p>
+      <div class="barra"><i id="k-margem-barra"></i></div>
+    </article>
+    <article class="cartao kpi" data-kpi="equilibrio">
+      <header><span>Ponto de equilíbrio</span><i class="luz"></i></header>
+      <b class="numero" id="k-equi"></b>
+      <p id="k-equi-sub"></p>
+      <div class="barra"><i id="k-equi-barra"></i></div>
+    </article>
+
+    <article class="cartao grafico">
+      <header>
+        <h2>Caminho até a meta</h2>
+        <div class="legenda"><span class="l-real">Realizado</span><span class="l-proj">Projeção</span><span class="l-meta">Meta</span></div>
+      </header>
+      <div class="tela" id="grafico"></div>
+    </article>
+
+    <article class="cartao simulador">
+      <header><h2>E se?</h2><button class="link" id="zerar">zerar</button></header>
+      <div id="controles"></div>
+      <div class="resultado" aria-live="polite">
+        <small>Lucro do mês nesse cenário</small>
+        <b id="s-lucro"></b>
+        <span id="s-delta"></span>
+      </div>
+    </article>
+
+    <article class="cartao">
+      <header><h2>Melhor dia da semana</h2></header>
+      <div class="colunas" id="semana"></div>
+    </article>
+
+    <article class="cartao">
+      <header><h2 id="titulo-gastos">Para onde vai o dinheiro</h2></header>
+      <div id="gastos"></div>
+    </article>
+
+    <article class="cartao">
+      <header><h2>Lançados por você</h2><button class="link" id="ajustar">meta e custo fixo</button></header>
+      <ul class="recentes" id="recentes"></ul>
+    </article>
+  </main>
+
+  <footer class="rodape">Dados de demonstração fictícios, guardados somente neste computador.</footer>
+
+  <dialog id="d-lancar">
+    <form method="dialog" id="f-lancar">
+      <h2>Novo lançamento</h2>
+      <div class="segmentos" role="radiogroup" aria-label="Tipo">
+        <label><input type="radio" name="tipo" value="venda" checked><span id="r-venda">Venda</span></label>
+        <label><input type="radio" name="tipo" value="custo"><span id="r-custo">Custo</span></label>
+        <label><input type="radio" name="tipo" value="despesa"><span>Despesa extra</span></label>
+      </div>
+      <label class="campo">Valor (R$)<input name="valor" inputmode="decimal" placeholder="150,00" required autocomplete="off"></label>
+      <label class="campo">Categoria<select name="categoria"></select></label>
+      <label class="campo">Data<input type="date" name="data" required></label>
+      <label class="campo">Observação<input name="descricao" maxlength="120" autocomplete="off"></label>
+      <p class="erro" role="alert"></p>
+      <div class="rodape-dialogo">
+        <button class="botao fantasma" type="button" data-fechar>Cancelar</button>
+        <button class="botao principal">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="d-ajustar">
+    <form method="dialog" id="f-ajustar">
+      <h2>Meta e custo fixo</h2>
+      <label class="campo">Meta de vendas do mês (R$)<input name="meta" inputmode="decimal" required></label>
+      <label class="campo">Custo fixo mensal (R$)<input name="fixo" inputmode="decimal" required></label>
+      <p class="erro" role="alert"></p>
+      <div class="rodape-dialogo">
+        <button class="botao fantasma" type="button" data-fechar>Cancelar</button>
+        <button class="botao principal">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="paleta">
+    <input id="busca" placeholder="O que você quer fazer?" autocomplete="off" aria-label="Buscar comando">
+    <ul id="comandos" role="listbox"></ul>
+  </dialog>
+
+  <div class="aviso" id="aviso" role="status"></div>
+</body>
+</html>

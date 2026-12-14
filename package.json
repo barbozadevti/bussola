@@ -1,0 +1,13 @@
+{
+  "name": "bussola",
+  "version": "1.0.0",
+  "description": "Painel de decisão para donos de pequenos negócios",
+  "author": "barbozadevti",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/servidor.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  }
+}
