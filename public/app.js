@@ -1,5 +1,6 @@
 import { simular } from './simulador.js';
 import { desenharCaminho } from './graficos.js';
+import { api } from './transporte.js';
 
 const $ = (seletor) => document.querySelector(seletor);
 const formatar = (c) =>
@@ -30,17 +31,6 @@ function lerPreferencia(chave) {
 }
 function guardar(chave, valor) {
   try { localStorage.setItem(`bussola.${chave}`, valor); } catch { /* sem armazenamento */ }
-}
-
-async function api(caminho, metodo = 'GET', corpo) {
-  const resposta = await fetch(`/api/${caminho}`, {
-    method: metodo,
-    headers: corpo ? { 'Content-Type': 'application/json' } : {},
-    body: corpo ? JSON.stringify(corpo) : undefined,
-  });
-  const dados = await resposta.json();
-  if (!resposta.ok) throw new Error(dados.erro || 'Falha no servidor.');
-  return dados;
 }
 
 function avisar(mensagem) {

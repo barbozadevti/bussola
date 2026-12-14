@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { mkdirSync } from 'node:fs';
 import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { abrirBanco, completarDemo } from './banco.js';
+import { abrirBanco, completarDemo, repositorioSqlite } from './banco.js';
 import { criarApi, Erro } from './api.js';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -44,7 +44,7 @@ async function lerJson(req) {
 }
 
 export function criarServidor(db, agora = () => new Date()) {
-  const api = criarApi(db, agora);
+  const api = criarApi(repositorioSqlite(db), agora);
 
   return createServer(async (req, res) => {
     try {

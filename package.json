@@ -8,6 +8,7 @@
   "engines": { "node": ">=22.13" },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning src/servidor.js",
+    "demo": "node scripts/montar-demo.js",
     "test": "node --disable-warning=ExperimentalWarning --test"
   }
 }

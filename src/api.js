@@ -23,9 +23,7 @@ function exigirCentavos(valor, campo, minimo = 1) {
   return valor;
 }
 
-export function criarApi(db, agora = () => new Date()) {
-  const ajustes = (ramo) => db.prepare('SELECT meta, fixo FROM ajustes WHERE ramo = ?').get(ramo);
-
+export function criarApi(repo, agora = () => new Date()) {
   return {
     ramos() {
       return Object.entries(RAMOS).map(([id, r]) => ({ id, rotulo: r.rotulo, nome: r.nome }));
@@ -33,17 +31,9 @@ export function criarApi(db, agora = () => new Date()) {
 
     painel(ramo) {
       const modelo = exigirRamo(ramo);
-      const a = ajustes(ramo);
-      const config = { ...modelo, meta: a.meta, fixo: a.fixo };
-      const lancamentos = db
-        .prepare('SELECT data, tipo, categoria, valor FROM lancamentos WHERE ramo = ?')
-        .all(ramo);
-      const recentes = db
-        .prepare(
-          `SELECT id, data, tipo, categoria, valor, descricao FROM lancamentos
-           WHERE ramo = ? AND origem = 'manual' ORDER BY id DESC LIMIT 8`,
-        )
-        .all(ramo);
+      const config = { ...modelo, ...repo.ajustes(ramo) };
+      const lancamentos = repo.listar(ramo);
+      const recentes = repo.recentes(ramo);
       return {
         ...calcularPainel({ lancamentos, config, hoje: agora() }),
         ramo,
@@ -68,16 +58,20 @@ export function criarApi(db, agora = () => new Date()) {
         throw new Erro(400, 'Data inválida.');
       }
       if (data > iso(agora())) throw new Erro(400, 'Não é possível lançar no futuro.');
-      const r = db
-        .prepare('INSERT INTO lancamentos (ramo, data, tipo, categoria, valor, descricao) VALUES (?, ?, ?, ?, ?, ?)')
-        .run(ramo, data, tipo, categoria.trim(), exigirCentavos(valor, 'Valor'), descricao.trim());
-      return { id: Number(r.lastInsertRowid) };
+      const id = repo.inserir({
+        ramo,
+        data,
+        tipo,
+        categoria: categoria.trim(),
+        valor: exigirCentavos(valor, 'Valor'),
+        descricao: descricao.trim(),
+      });
+      return { id };
     },
 
     apagar(id) {
       // Só lançamentos feitos à mão; os dados de demonstração ficam.
-      const r = db.prepare(`DELETE FROM lancamentos WHERE id = ? AND origem = 'manual'`).run(id);
-      if (!r.changes) throw new Erro(404, 'Lançamento não encontrado.');
+      if (!repo.apagarManual(id)) throw new Erro(404, 'Lançamento não encontrado.');
       return { ok: true };
     },
 
@@ -85,7 +79,7 @@ export function criarApi(db, agora = () => new Date()) {
       exigirRamo(ramo);
       const meta = exigirCentavos(corpo?.meta, 'Meta');
       const fixo = exigirCentavos(corpo?.fixo, 'Custo fixo', 0);
-      db.prepare('UPDATE ajustes SET meta = ?, fixo = ? WHERE ramo = ?').run(meta, fixo, ramo);
+      repo.salvarAjustes(ramo, meta, fixo);
       return { meta, fixo };
     },
   };

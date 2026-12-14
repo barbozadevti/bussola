@@ -2,6 +2,8 @@
 
 Painel de decisão para pequenos negócios: em 10 segundos o dono sabe se o mês vai bem e o que fazer hoje.
 
+**[▶ Testar a demonstração online](https://barbozadevti.github.io/bussola/)** (dados fictícios, nada para instalar)
+
 ![Tela da Bússola](docs/tela.png)
 
 ## O que faz
@@ -26,6 +28,8 @@ Abra http://localhost:5340. No Windows, o arquivo `Abrir Bussola.cmd` faz as dua
 npm test
 ```
 
+A demonstração online é montada com `npm run demo` e publicada no GitHub Pages a cada envio, depois dos testes. Nela as mesmas regras rodam no navegador e os lançamentos ficam em `localStorage`.
+
 ## Como é feito
 | Camada | Tecnologia |
 |---|---|
@@ -35,7 +39,8 @@ npm test
 | Testes | `node:test` |
 
 ```
-src/     regras de cálculo, banco, API e servidor
+src/     regras de cálculo, armazenamento, API e servidor
+scripts/ montagem da demonstração online
 public/  tela, gráfico e simulador
 test/    testes das regras e da API
 docs/    Lean Inception, requisitos e casos de uso

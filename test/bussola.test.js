@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calcularPainel, diasAbertos } from '../src/calculo.js';
-import { abrirBanco, completarDemo } from '../src/banco.js';
+import { abrirBanco, completarDemo, repositorioSqlite } from '../src/banco.js';
+import { repositorioMemoria } from '../src/repositorio-memoria.js';
 import { criarApi } from '../src/api.js';
 import { criarServidor } from '../src/servidor.js';
 import { simular } from '../public/simulador.js';
@@ -95,7 +96,7 @@ test('demonstração não duplica dados ao reabrir', () => {
 test('lançar e apagar mudam o painel; entradas ruins são recusadas', () => {
   const db = abrirBanco();
   completarDemo(db, hoje);
-  const api = criarApi(db, () => hoje);
+  const api = criarApi(repositorioSqlite(db), () => hoje);
   const antes = api.painel('padaria').vendas;
   const { id } = api.lancar({ ramo: 'padaria', tipo: 'venda', categoria: 'Pães', valor: 5_000 });
   assert.equal(api.painel('padaria').vendas, antes + 5_000);
@@ -123,4 +124,26 @@ test('servidor entrega a página e protege os arquivos e a API', async (t) => {
   assert.equal((await fetch(base + '/..%2fpackage.json')).status, 404);
   const semJson = await fetch(base + '/api/lancamentos', { method: 'POST', body: 'x' });
   assert.equal(semJson.status, 415);
+});
+
+test('a demonstração online calcula o mesmo que o sistema local', () => {
+  const db = abrirBanco();
+  completarDemo(db, hoje);
+  const local = criarApi(repositorioSqlite(db), () => hoje);
+  const guardado = new Map();
+  const armazem = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v) };
+  const novaDemo = () => criarApi(repositorioMemoria(armazem, () => hoje), () => hoje);
+
+  for (const ramo of ['padaria', 'clinica', 'oficina']) {
+    assert.deepEqual(novaDemo().painel(ramo).projecao, local.painel(ramo).projecao);
+  }
+
+  const antes = novaDemo().painel('padaria').vendas;
+  const { id } = novaDemo().lancar({ ramo: 'padaria', tipo: 'venda', categoria: 'Pães', valor: 700 });
+  assert.equal(novaDemo().painel('padaria').vendas, antes + 700); // continua após recarregar
+  novaDemo().apagar(id);
+  assert.equal(novaDemo().painel('padaria').vendas, antes);
+
+  guardado.set('bussola.demo', 'lixo');
+  assert.equal(novaDemo().painel('padaria').vendas, antes);
 });
